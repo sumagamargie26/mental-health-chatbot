@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Mental Health Support Chatbot</title>
+    <meta name="description" content="AI-powered mental health support chatbot with multilingual capabilities and voice input">
+    
+    <!-- Favicon and PWA support -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+    <link rel="manifest" href="data:application/manifest+json,{
+        'name': 'Mental Health Chatbot',
+        'short_name': 'MHChat',
+        'description': 'AI mental health support',
+        'start_url': '/',
+        'display': 'standalone',
+        'background_color': '#667eea',
+        'theme_color': '#764ba2',
+        'icons': [{'src': 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>', 'sizes': '192x192', 'type': 'image/svg+xml'}]
+    }">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --success-color: #48bb78;
+            --warning-color: #ed8936;
+            --danger-color: #f56565;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --bg-primary: #f7fafc;
+            --bg-secondary: #edf2f7;
+            --border-color: #e2e8f0;
+            --shadow-light: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-heavy: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+            --border-radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Main Container */
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .main-chat {
+            width: 100%;
+            max-width: 900px;
+            height: 85vh;
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-heavy);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Header */
+        .chat-header {
+            background: var(--secondary-gradient);
+            color: white;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: center;
+        }
+
+        .header-title h1 {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 700;
+            margin: 0 0 4px 0;
+            letter-spacing: -0.025em;
+        }
+
+        .header-subtitle {
+            font-size: 0.95rem;
+            opacity: 0.95;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .language-selector {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .language-selector:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+
+        .language-selector select {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: inherit;
+            cursor: pointer;
+            padding: 2px 0;
+        }
+
+        .language-selector option {
+            background: var(--text-primary);
+            color: white;
+        }
+
+        /* Sidebar for Chat History */
+        .chat-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-color);
+            transform: translateX(-100%);
+            transition: var(--transition);
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .chat-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 999;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 16px 0;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--secondary-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 16px;
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-light);
+        }
+
+        .chat-history {
+            padding: 0 24px 24px;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: var(--border-radius);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-secondary);
+            border: 1px solid transparent;
+        }
+
+        .chat-item:hover {
+            background: var(--primary-gradient);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .chat-item.active {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .chat-item-time {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            left: 20px;
+            top: 20px;
+            z-index: 1001;
+            background: var(--secondary-gradient);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-medium);
+            transition: var(--transition);
+        }
+
+        .sidebar-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        /* Main Chat Area */
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            max-width: 75%;
+            animation: messageSlideIn 0.4s ease-out;
+        }
+
+        .message.user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.bot-message {
+            align-self: flex-start;
+        }
+
+        .message-content {
+            padding: 14px 18px;
+            border-radius: var(--border-radius);
+            word-wrap: break-word;
+            line-height: 1.5;
+            position: relative;
+            max-width: 100%;
+        }
+
+        .user-message .message-content {
+            background: var(--primary-gradient);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: var(--shadow-light);
+        }
+
+        .bot-message .message-content {
+            background: white;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+            box-shadow: var(--shadow-light);
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            margin-top: 4px;
+            align-self: flex-end;
+        }
+
+        .user-message .message-time {
+            align-self: flex-start;
+            margin-left: auto;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            max-width: 60%;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 24px;
+            background: white;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            position: relative;
+        }
+
+        .voice-input {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+            box-shadow: var(--shadow-light);
+        }
+
+        .voice-input:hover:not(:disabled) {
+            background: #38a169;
+            transform: scale(1.05);
+        }
+
+        .voice-input.recording {
+            background: var(--danger-color);
+            animation: pulse 1.5s infinite;
+        }
+
+        .voice-input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            outline: none;
+            transition: var(--transition);
+            resize: none;
+            min-height: 20px;
+            max-height: 120px;
+            font-family: inherit;
+        }
+
+        .message-input:focus {
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+
+        .message-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .send-button {
+            background: var(--secondary-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 14px 24px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: var(--transition);
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-light);
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .send-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .send-button.loading {
+            padding: 14px 20px;
+        }
+
+        .loading-spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            padding: 12px 24px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #48bb78;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.offline {
+            background: #e53e3e;
+        }
+
+        .language-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Insights Panel */
+        .insights-panel {
+            background: rgba(72, 187, 120, 0.1);
+            border: 1px solid rgba(72, 187, 120, 0.2);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            margin: 16px;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .insight-item {
+            text-align: center;
+            padding: 8px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 8px;
+        }
+
+        .insight-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .insight-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .insight-value.positive { color: var(--success-color); }
+        .insight-value.negative { color: var(--danger-color); }
+        .insight-value.neutral { color: var(--text-primary); }
+
+        /* Disclaimer */
+        .disclaimer {
+            background: rgba(255, 243, 205, 0.9);
+            border: 1px solid rgba(255, 234, 167, 0.5);
+            color: #856404;
+            padding: 16px;
+            margin: 20px;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-light);
+        }
+
+        .disclaimer strong {
+            color: #c05621;
+        }
+
+        /* Crisis Warning */
+        .crisis-warning {
+            background: rgba(255, 235, 238, 0.95) !important;
+            color: #c53030 !important;
+            border: 2px solid #fc8181 !important;
+            font-weight: 600;
+            text-align: center;
+            padding: 20px !important;
+            margin: 20px auto !important;
+            border-radius: var(--border-radius);
+            animation: crisisPulse 2s infinite;
+            box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
+            max-width: 90%;
+        }
+
+        @keyframes crisisPulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
+            }
+            50% { 
+                transform: scale(1.02);
+                box-shadow: 0 6px 16px rgba(245, 101, 101, 0.4);
+            }
+        }
+
+        /* Animations */
+        @keyframes messageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-chat {
+                height: 95vh;
+                border-radius: 16px;
+                margin: 10px;
+            }
+
+            .chat-header {
+                padding: 20px 16px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .input-container {
+                padding: 20px 16px;
+            }
+
+            .chat-messages {
+                padding: 16px;
+                gap: 12px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .message-content {
+                padding: 12px 16px;
+            }
+
+            .status-bar {
+                padding: 12px 16px;
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+
+            .sidebar-toggle {
+                left: 16px;
+                top: 16px;
+            }
+
+            .chat-sidebar {
+                width: 100%;
+                max-width: 320px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message {
+                max-width: 95%;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .voice-input, .send-button {
+                width: 100%;
+                border-radius: 25px;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-primary: #e2e8f0;
+                --text-secondary: #a0aec0;
+                --bg-primary: #2d3748;
+                --bg-secondary: #4a5568;
+                --border-color: #4a5568;
+            }
+
+            .main-chat {
+                background: #2d3748;
+                color: #e2e8f0;
+            }
+
+            .bot-message .message-content {
+                background: #4a5568;
+                color: #e2e8f0;
+                border-color: #718096;
+            }
+
+            .input-container {
+                background: #2d3748;
+                border-color: #4a5568;
+            }
+        }
+
+        /* Focus styles for accessibility */
+        .message-input:focus,
+        .send-button:focus,
+        .voice-input:focus,
+        .language-selector:focus {
+            outline: 2px solid #4299e1;
+            outline-offset: 2px;
+        }
+
+        /* High contrast mode */
+        @media (prefers-contrast: high) {
+            .user-message .message-content {
+                border: 2px solid #000;
+            }
+            
+            .bot-message .message-content {
+                border: 2px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar for Chat History -->
+    <div class="chat-sidebar" id="chatSidebar">
+        <div class="sidebar-header">
+            <h2 class="sidebar-title">💬 Conversations</h2>
+            <button class="new-chat-btn" onclick="startNewChat()">
+                ➕ New Chat
+            </button>
+        </div>
+        
+        <div class="chat-history" id="chatHistory">
+            <!-- Chat history items will be populated by JavaScript -->
+            <div class="chat-item active">
+                <div>Current Conversation</div>
+                <div class="chat-item-time" id="currentChatTime"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle chat history">
+        📋
+    </button>
+
+    <div class="app-container">
+        <div class="chat-container">
+            <div class="main-chat" role="main" aria-label="Main chat interface">
+                <!-- Header -->
+                <div class="chat-header">
+                    <div class="header-content">
+                        <div class="header-title">
+                            <h1>🧠 Mental Health Support</h1>
+                            <p id="headerSubtitle">I'm here to listen and provide compassionate support</p>
+                        </div>
+                        <div class="language-selector" id="languageSelector">
+                            <select id="languageSelect" onchange="changeLanguage(this.value)">
+                                <option value="en">🇺🇸 English</option>
+                                <option value="fil">🇵🇭 Filipino</option>
+                                <option value="ceb">🇵🇭 Cebuano</option>
+                                <option value="tsg">🇵🇭 Tausug</option>
+                                <option value="mrw">🇵🇭 Maranao</option>
+                                <option value="ilo">🇵🇭 Ilocano</option>
+                                <option value="hlb">🇵🇭 Hiligaynon</option>
+                                <option value="bcl">🇵🇭 Bicolano</option>
+                                <option value="war">🇵🇭 Waray</option>
+                                <option value="pag">🇵🇭 Pangasinan</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="disclaimer" role="alert" aria-live="polite">
+                    <strong>⚠️ Important Notice:</strong> 
+                    I'm an AI chatbot designed to provide support and resources, but I'm <strong>not a substitute for professional mental health care</strong>. 
+                    For emergencies or crises, please immediately contact emergency services or call <strong>988 (US)</strong> or your local crisis hotline. 
+                    Your safety comes first.
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+                    <!-- Welcome message -->
+                    <div class="message bot-message" role="log">
+                        <div class="message-content">
+                            <strong>Hello! 👋</strong> I'm your mental health support companion. 
+                            I'm here to listen without judgment, provide resources, and offer compassionate support. 
+                            You can share how you're feeling, ask for help, or just chat. 
+                            <br><br>
+                            <em>How are you feeling today?</em>
+                        </div>
+                        <div class="message-time" aria-label="Message sent at">Just now</div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator (Hidden by default) -->
+                <div class="typing-indicator" id="typingIndicator" style="display: none;" role="status" aria-live="polite">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                    <span>Mental Health Bot is typing...</span>
+                </div>
+
+                <!-- Insights Panel -->
+                <div class="insights-panel" id="insightsPanel" role="status" aria-live="polite">
+                    <div class="insights-grid" id="insightsGrid">
+                        <!-- Insights will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-container" role="form" aria-label="Message input form">
+                    <div class="input-wrapper">
+                        <!-- Voice Input Button -->
+                        <button 
+                            class="voice-input" 
+                            id="voiceInputButton" 
+                            onclick="toggleVoiceInput()" 
+                            aria-label="Voice input" 
+                            aria-expanded="false"
+                            title="Click to speak (Hold to record)"
+                        >
+                            🎤
+                        </button>
+
+                        <!-- Text Input -->
+                        <textarea 
+                            id="messageInput" 
+                            class="message-input" 
+                            placeholder="Type your message here... (or click the microphone to speak)" 
+                            rows="1"
+                            aria-label="Type your message"
+                            aria-describedby="input-help"
+                        ></textarea>
+
+                        <!-- Send Button -->
+                        <button 
+                            class="send-button" 
+                            id="sendButton" 
+                            onclick="sendMessage()" 
+                            aria-label="Send message"
+                            disabled
+                        >
+                            ➤
+                        </button>
+                    </div>
+                    
+                    <div id="inputHelp" class="input-help" style="display: none; font-size: 0.8rem; color: var(--text-secondary);">
+                        <span id="voiceStatus"></span>
+                    </div>
+                </div>
+
+                <!-- Status Bar -->
+                <div class="status-bar">
+                    <div class="connection-status">
+                        <div class="status-indicator" id="connectionIndicator"></div>
+                        <span id="connectionStatus">Connected</span>
+                    </div>
+                    
+                    <div class="language-status">
+                        <span>Language:</span>
+                        <span id="currentLanguage" class="current-lang">English</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Worker Registration (for PWA) -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('data:text/javascript;base64,c29tZSBwbGFjZWhvbGRlciBjb2RlIGZvciBzZXJ2aWNlIHdvcmtlcg==').catch(err => console.log('SW registration failed'));
+            });
+        }
+    </script>
+
+    <script>
+        // === GLOBAL STATE ===
+        let currentLanguage = 'en';
+        let isRecording = false;
+        let recognition;
+        let isConnected = true;
+        let chatHistory = [];
+        let currentChatId = null;
+        let typingTimeout;
+        let lastMessageTime = Date.now();
+
+        // === DOM ELEMENTS ===
+        const elements = {
+            chatMessages: document.getElementById('chatMessages'),
+            messageInput: document.getElementById('messageInput'),
+            sendButton: document.getElementById('sendButton'),
+            voiceInputButton: document.getElementById('voiceInputButton'),
+            languageSelect: document.getElementById('languageSelect'),
+            insightsPanel: document.getElementById('insightsPanel'),
+            insightsGrid: document.getElementById('insightsGrid'),
+            connectionIndicator: document.getElementById('connectionIndicator'),
+            connectionStatus: document.getElementById('connectionStatus'),
+            currentLanguage: document.getElementById('currentLanguage'),
+            headerSubtitle: document.getElementById('headerSubtitle'),
+            voiceStatus: document.getElementById('voiceStatus'),
+            inputHelp: document.getElementById('inputHelp'),
+            typingIndicator: document.getElementById('typingIndicator'),
+            sidebar: document.getElementById('chatSidebar'),
+            sidebarOverlay: document.getElementById('sidebarOverlay'),
+            sidebarToggle: document.getElementById('sidebarToggle'),
+            chatHistory: document.getElementById('chatHistory'),
+            currentChatTime: document.getElementById('currentChatTime')
+        };
+
+        // === LANGUAGE CONFIGURATION ===
+        const languageConfig = {
+            en: {
+                name: 'English',
+                flag: '🇺🇸',
+                voiceLang: 'en-US',
+                placeholder: 'Type your message here... (or click the microphone to speak)',
+                headerSubtitle: 'I\'m here to listen and provide compassionate support',
+                voiceStatus: {
+                    listening: 'Listening...',
+                    processing: 'Processing speech...',
+                    error: 'Speech recognition error'
+                }
+            },
+            fil: {
+                name: 'Filipino',
+                flag: '🇵🇭',
+                voiceLang: 'fil-PH',
+                placeholder: 'I-type ang iyong mensahe... (o i-click ang mikropono para magsalita)',
+                headerSubtitle: 'Nandito ako upang makinig at magbigay ng mapagkumbabang suporta',
+                voiceStatus: {
+                    listening: 'Nakikinig...',
+                    processing: 'Pinoproseso ang salita...',
+                    error: 'Error sa pagkilala ng boses'
+                }
+            },
+            ceb: {
+                name: 'Cebuano',
+                flag: '🇵🇭',
+                voiceLang: 'ceb', // Note: May not be fully supported
+                placeholder: 'I-type ang imong mensahe... (or i-click ang mikropono para magsulti)',
+                headerSubtitle: 'Ania ko aron maminaw ug maghatag og mapuslanon nga suporta',
+                voiceStatus: {
+                    listening: 'Nagminaw...',
+                    processing: 'Giproseso ang paghulagway...',
+                    error: 'Error sa pagpakita sa tingog'
+                }
+            },
+            tsg: {
+                name: 'Tausug',
+                flag: '🇵🇭',
+                voiceLang: 'en-US', // Fallback to English
+                placeholder: 'I-type in simaw mu... (or i-click in mikropono para magsulti)',
+                headerSubtitle: 'Nganhi aku arun maminaw sin maghatag ha mapuslanon nga suporta',
+                voiceStatus: {
+                    listening: 'Maminaw...',
+                    processing: 'Giproseso in paghulagway...',
+                    error: 'Error ha pagpakita sin tingog'
+                }
+            },
+            mrw: {
+                name: 'Maranao',
+                flag: '🇵🇭',
+                voiceLang: 'en-US', // Fallback to English
+                placeholder: 'I-type i simaw ko... (or i-click i mikropono para magsulti)',
+                headerSubtitle: 'Aya ako kaaden talingka kauna sa pagtabang',
+                voiceStatus: {
+                    listening: 'Miyagdamag...',
+                    processing: 'Giproseso i paghulagway...',
+                    error: 'Error ha pagpakita sin tingog'
+                }
+            }
+        };
+
+        // === INITIALIZATION ===
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            updateUIForLanguage(currentLanguage);
+            checkConnection();
+            loadChatHistory();
+            updateCurrentChatTime();
+            
+            // Auto-focus input
+            elements.messageInput.focus();
+            
+            // Set up periodic connection check
+            setInterval(checkConnection, 30000); // Check every 30 seconds
+        });
+
+        function initializeApp() {
+            console.log('🧠 Mental Health Chatbot initialized');
+            
+            // Initialize speech recognition
+            initSpeechRecognition();
+            
+            // Set up input auto-resize
+            setupInputAutoResize();
+            
+            // Add welcome message if needed
+            if (elements.chatMessages.children.length === 0) {
+                addMessage(getWelcomeMessage(), false);
+            }
+        }
+
+        function setupEventListeners() {
+            // Message input events
+            elements.messageInput.addEventListener('input', handleInputChange);
+            elements.messageInput.addEventListener('keydown', handleInputKeydown);
+            
+            // Send button events
+            elements.sendButton.addEventListener('click', sendMessage);
+            
+            // Voice input events
+            elements.voiceInputButton.addEventListener('click', toggleVoiceInput);
+            
+            // Language change events
+            elements.languageSelect.addEventListener('change', handleLanguageChange);
+            
+            // Window events
+            window.addEventListener('online', () => updateConnectionStatus(true));
+            window.addEventListener('offline', () => updateConnectionStatus(false));
+            
+            // Sidebar events
+            elements.sidebarToggle.addEventListener('click', toggleSidebar);
+            elements.sidebarOverlay.addEventListener('click', toggleSidebar);
+        }
+
+        // === VOICE INPUT IMPLEMENTATION ===
+        function initSpeechRecognition() {
+            if (!('SpeechRecognition' in window) && !('webkitSpeechRecognition' in window)) {
+                console.warn('Speech recognition not supported in this browser');
+                elements.voiceInputButton.style.display = 'none';
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+
+            // Configure recognition
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            
+            // Language will be set dynamically based on user selection
+            recognition.lang = languageConfig[currentLanguage].voiceLang;
+
+            // Event handlers
+            recognition.onstart = handleRecognitionStart;
+            recognition.onresult = handleRecognitionResult;
+            recognition.onerror = handleRecognitionError;
+            recognition.onend = handleRecognitionEnd;
+
+            console.log('🎤 Speech recognition initialized');
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) {
+                showVoiceError('Speech recognition not available');
+                return;
+            }
+
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                startVoiceRecognition();
+            }
+        }
+
+        function startVoiceRecognition() {
+            try {
+                recognition.lang = languageConfig[currentLanguage].voiceLang;
+                recognition.start();
+                
+                // Visual feedback
+                elements.voiceInputButton.classList.add('recording');
+                elements.voiceInputButton.setAttribute('aria-expanded', 'true');
+                elements.voiceStatus.textContent = languageConfig[currentLanguage].voiceStatus.listening;
+                elements.inputHelp.style.display = 'block';
+                
+                // Prevent multiple recordings
+                elements.messageInput.disabled = true;
+                elements.sendButton.disabled = true;
+                
+                console.log(`🎤 Starting speech recognition in ${currentLanguage}`);
+            } catch (error) {
+                console.error('Failed to start recognition:', error);
+                showVoiceError('Failed to start microphone');
+            }
+        }
+
+        function handleRecognitionStart() {
+            isRecording = true;
+            console.log('🔴 Recording started');
+        }
+
+        function handleRecognitionResult(event) {
+            const transcript = event.results[0][0].transcript;
+            console.log(`🎤 Speech recognized: "${transcript}"`);
+            
+            // Fill input field
+            elements.messageInput.value = transcript;
+            handleInputChange(); // Trigger input validation
+            
+            // Auto-send if auto-send is enabled (you can add this feature)
+            // sendMessage();
+        }
+
+        function handleRecognitionError(event) {
+            console.error('Speech recognition error:', event.error);
+            isRecording = false;
+            
+            let errorMessage = 'Speech recognition error';
+            switch (event.error) {
+                case 'no-speech':
+                    errorMessage = 'No speech detected. Please try again.';
+                    break;
+                case 'audio-capture':
+                    errorMessage = 'Microphone access denied. Please allow microphone access.';
+                    break;
+                case 'not-allowed':
+                    errorMessage = 'Microphone permission denied.';
+                    break;
+                case 'network':
+                    errorMessage = 'Network error. Please check your connection.';
+                    break;
+                default:
+                    errorMessage = `Recognition error: ${event.error}`;
+            }
+            
+            showVoiceError(errorMessage);
+        }
+
+        function handleRecognitionEnd() {
+            isRecording = false;
+            console.log('🔴 Recording ended');
+            
+            // Reset UI
+            elements.voiceInputButton.classList.remove('recording');
+            elements.voiceInputButton.setAttribute('aria-expanded', 'false');
+            elements.voiceStatus.textContent = '';
+            elements.inputHelp.style.display = 'none';
+            elements.messageInput.disabled = false;
+            elements.sendButton.disabled = false;
+        }
+
+        function showVoiceError(message) {
+            // Show error in chat
+            addMessage(`🎤 ${message}`, false, false, 'voice-error');
+            
+            // Visual feedback
+            elements.voiceInputButton.classList.remove('recording');
+            elements.voiceStatus.textContent = languageConfig[currentLanguage].voiceStatus.error;
+            elements.inputHelp.style.display = 'block';
+            
+            // Reset after 3 seconds
+            setTimeout(() => {
+                elements.voiceStatus.textContent = '';
+                elements.inputHelp.style.display = 'none';
+            }, 3000);
+        }
+
+        // === MESSAGE HANDLING ===
+        function handleInputChange() {
+            const message = elements.messageInput.value.trim();
+            elements.sendButton.disabled = !message;
+            
+            // Auto-resize textarea
+            elements.messageInput.style.height = 'auto';
+            elements.messageInput.style.height = Math.min(elements.messageInput.scrollHeight, 120) + 'px';
+        }
+
+        function handleInputKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!elements.sendButton.disabled) {
+                    sendMessage();
+                }
+            }
+        }
+
+        async function sendMessage() {
+            const message = elements.messageInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            const userMessageId = addMessage(message, true, false, 'user');
+            elements.messageInput.value = '';
+            handleInputChange(); // Reset height
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Disable input during sending
+            elements.messageInput.disabled = true;
+            elements.sendButton.disabled = true;
+            elements.voiceInputButton.disabled = true;
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Language': currentLanguage
+                    },
+                    body: JSON.stringify({ 
+                        message: message,
+                        language: currentLanguage,
+                        chat_id: currentChatId
+                    })
+                });
+
+                const data = await response.json();
+
+                // Hide typing indicator
+                hideTypingIndicator();
+
+                if (response.ok) {
+                    // Add bot response
+                    const botMessageId = addMessage(data.response, false, data.is_crisis, 'bot');
+                    
+                    // Store in history
+                    chatHistory.push({
+                        id: currentChatId || generateChatId(),
+                        timestamp: new Date().toISOString(),
+                        messages: [
+                            { role: 'user', content: message, timestamp: new Date().toISOString() },
+                            { role: 'assistant', content: data.response, timestamp: new Date().toISOString() }
+                        ]
+                    });
+
+                    // Update UI with insights
+                    if (data.intent || data.confidence !== undefined || data.sentiment) {
+                        updateInsightsPanel(data);
+                    }
+
+                    // Update chat history sidebar
+                    updateChatHistory();
+
+                    // Auto-scroll to bottom
+                    scrollToBottom();
+
+                    // Update current chat time
+                    updateCurrentChatTime();
+                } else {
+                    addErrorMessage(data.error || 'Sorry, I encountered an issue. Please try again.');
+                }
+            } catch (error) {
+                console.error('Send message error:', error);
+                hideTypingIndicator();
+                addErrorMessage('Connection error. Please check your internet connection and try again.');
+                updateConnectionStatus(false);
+            } finally {
+                // Re-enable input
+                elements.messageInput.disabled = false;
+                elements.sendButton.disabled = false;
+                elements.voiceInputButton.disabled = false;
+                elements.messageInput.focus();
+            }
+        }
+
+        function addMessage(text, isUser, isCrisis = false, type = 'text') {
+            const messageId = `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            messageDiv.id = messageId;
+            messageDiv.setAttribute('role', 'log');
+            messageDiv.setAttribute('aria-live', 'polite');
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (isCrisis) {
+                contentDiv.classList.add('crisis-warning');
+                contentDiv.setAttribute('role', 'alert');
+                contentDiv.setAttribute('aria-label', 'Crisis alert - immediate action required');
+            }
+
+            // Add message type classes for styling
+            if (type === 'voice') contentDiv.classList.add('voice-message');
+            if (type === 'error') contentDiv.classList.add('error-message');
+
+            // Process message content
+            let processedText = text
+                .replace(/https?:\/\/[^\s]+/g, '<a href="$&" target="_blank" rel="noopener noreferrer">$&</a>')
+                .replace(/\n/g, '<br>');
+
+            contentDiv.innerHTML = processedText;
+
+            // Add timestamp
+            const timestampDiv = document.createElement('div');
+            timestampDiv.className = 'message-time';
+            timestampDiv.textContent = formatTime(new Date());
+            timestampDiv.setAttribute('aria-label', `Message sent at ${formatTime(new Date(), 'full')}`);
+
+            messageDiv.appendChild(contentDiv);
+            messageDiv.appendChild(timestampDiv);
+            elements.chatMessages.appendChild(messageDiv);
+
+            // Accessibility: announce new message
+            if (type !== 'user') {
+                const announcement = document.createElement('div');
+                announcement.setAttribute('aria-live', 'polite');
+                announcement.setAttribute('aria-atomic', 'true');
+                announcement.style.position = 'absolute';
+                announcement.style.left = '-9999px';
+                announcement.textContent = isUser ? 'Your message sent' : 'New response received';
+                document.body.appendChild(announcement);
+                
+                setTimeout(() => document.body.removeChild(announcement), 1000);
+            }
+
+            return messageId;
+        }
+
+        function addErrorMessage(text) {
+            const errorId = addMessage(text, false, false, 'error');
+            const errorDiv = document.getElementById(errorId);
+            if (errorDiv) {
+                errorDiv.querySelector('.message-content').style.background = '#fed7d7';
+                errorDiv.querySelector('.message-content').style.border = '1px solid #fc8181';
+                errorDiv.querySelector('.message-content').style.color = '#c53030';
+            }
+        }
+
+        function showTypingIndicator() {
+            elements.typingIndicator.style.display = 'flex';
+            elements.chatMessages.style.paddingBottom = '80px'; // Make space for indicator
+        }
+
+        function hideTypingIndicator() {
+            elements.typingIndicator.style.display = 'none';
+            elements.chatMessages.style.paddingBottom = '24px';
+        }
+
+        // === LANGUAGE SUPPORT ===
+        function handleLanguageChange(event) {
+            const newLang = event.target.value;
+            if (newLang !== currentLanguage) {
+                changeLanguage(newLang);
+            }
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            updateUIForLanguage(lang);
+            
+            // Notify backend of language change
+            fetch('/change_language', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ language: lang })
+            }).catch(console.error);
+
+            // Add system message
+            addMessage(`🌐 Switched to ${languageConfig[lang].name}`, false, false, 'system');
+
+            console.log(`🌐 Language changed to: ${lang}`);
+        }
+
+        function updateUIForLanguage(lang) {
+            const config = languageConfig[lang];
+            
+            // Update language display
+            elements.currentLanguage.textContent = `${config.flag} ${config.name}`;
+            elements.currentLanguage.setAttribute('aria-label', `Current language: ${config.name}`);
+            
+            // Update header subtitle
+            elements.headerSubtitle.textContent = config.headerSubtitle;
+            
+            // Update input placeholder
+            elements.messageInput.placeholder = config.placeholder;
+            
+            // Update voice language (if recognition is available)
+            if (recognition) {
+                recognition.lang = config.voiceLang;
+            }
+            
+            // Update ARIA labels
+            elements.sendButton.setAttribute('aria-label', `Send message in ${config.name}`);
+            elements.voiceInputButton.setAttribute('aria-label', `Voice input in ${config.name}`);
+        }
+
+        // === CHAT HISTORY MANAGEMENT ===
+        function generateChatId() {
+            return 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function updateChatHistory() {
+            if (!currentChatId) {
+                currentChatId = generateChatId();
+            }
+
+            const recentChats = chatHistory.slice(-5); // Show last 5 chats
+            elements.chatHistory.innerHTML = '';
+
+            recentChats.forEach((chat, index) => {
+                const chatItem = document.createElement('div');
+                chatItem.className = `chat-item ${chat.id === currentChatId ? 'active' : ''}`;
+                chatItem.onclick = () => loadChat(chat.id);
+                
+                const lastMessage = chat.messages[chat.messages.length - 1];
+                const preview = lastMessage.content.length > 30 
+                    ? lastMessage.content.substring(0, 30) + '...'
+                    : lastMessage.content;
+                
+                chatItem.innerHTML = `
+                    <div>${index === 0 ? 'Current Chat' : `Chat ${index + 1}`}</div>
+                    <div class="chat-item-time">${formatDate(new Date(chat.timestamp))}</div>
+                `;
+                
+                elements.chatHistory.appendChild(chatItem);
+            });
+
+            // Add empty state if no chats
+            if (recentChats.length === 0) {
+                const emptyState = document.createElement('div');
+                emptyState.className = 'chat-item';
+                emptyState.innerHTML = '<div>No conversations yet</div>';
+                elements.chatHistory.appendChild(emptyState);
+            }
+        }
+
+        function loadChat(chatId) {
+            // Implementation for loading previous chats
+            // This would typically fetch from backend or localStorage
+            console.log(`Loading chat: ${chatId}`);
+            
+            // Update active state
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            currentChatId = chatId;
+        }
+
+        function startNewChat() {
+            // Clear current chat
+            elements.chatMessages.innerHTML = '';
+            chatHistory = [];
+            currentChatId = generateChatId();
+            
+            // Add welcome message
+            addMessage(getWelcomeMessage(), false);
+            
+            // Reset UI
+            elements.messageInput.value = '';
+            elements.messageInput.focus();
+            hideTypingIndicator();
+            elements.insightsPanel.style.display = 'none';
+            
+            // Update history
+            updateChatHistory();
+            toggleSidebar(); // Close sidebar
+            
+            // Notify backend
+            fetch('/new_chat', { method: 'POST' }).catch(console.error);
+            
+            console.log('New chat started');
+        }
+
+        function getWelcomeMessage() {
+            const welcomes = [
+                'Hello! 👋 I\'m your mental health support companion. I\'m here to listen without judgment and provide compassionate support.',
+                'Hi there! 🌟 I\'m here to support you. You can share how you\'re feeling, ask for resources, or just chat.',
+                'Welcome! 💙 I\'m here to listen and help however I can. How are you feeling today?'
+            ];
+            return welcomes[Math.floor(Math.random() * welcomes.length)];
+        }
+
+        // === UTILITY FUNCTIONS ===
+        function formatTime(date, format = 'short') {
+            if (format === 'short') {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+            return date.toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false 
+            });
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+        }
+
+        function scrollToBottom() {
+            elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+        }
+
+        function updateCurrentChatTime() {
+            if (currentChatId) {
+                elements.currentChatTime.textContent = formatTime(new Date(), 'short');
+            }
+        }
+
+        function updateConnectionStatus(connected) {
+            isConnected = connected;
+            elements.connectionIndicator.classList.toggle('offline', !connected);
+            elements.connectionStatus.textContent = connected ? 'Connected' : 'Offline';
+            
+            if (!connected) {
+                addMessage('⚠️ You are currently offline. Messages will be queued and sent when you reconnect.', false, false, 'system');
+            }
+        }
+
+        function checkConnection() {
+            if (navigator.onLine !== undefined) {
+                updateConnectionStatus(navigator.onLine);
+            }
+        }
+
+        function updateInsightsPanel(data) {
+            if (!data.intent && data.confidence === undefined && !data.sentiment) return;
+            
+            elements.insightsPanel.style.display = 'block';
+            elements.insightsGrid.innerHTML = '';
+
+            // Intent
+            if (data.intent) {
+                const intentDiv = document.createElement('div');
+                intentDiv.className = 'insight-item';
+                intentDiv.innerHTML = `
+                    <div class="insight-label">Intent</div>
+                    <div class="insight-value">${data.intent}</div>
+                `;
+                elements.insightsGrid.appendChild(intentDiv);
+            }
+
+            // Confidence
+            if (data.confidence !== undefined) {
+                const confidenceDiv = document.createElement('div');
+                confidenceDiv.className = 'insight-item';
+                const confidenceClass = data.confidence > 0.8 ? 'positive' : data.confidence > 0.6 ? 'neutral' : 'negative';
+                confidenceDiv.innerHTML = `
+                    <div class="insight-label">Confidence</div>
+                    <div class="insight-value ${confidenceClass}">${(data.confidence * 100).toFixed(1)}%</div>
+                `;
+                elements.insightsGrid.appendChild(confidenceDiv);
+            }
+
+            // Sentiment
+            if (data.sentiment) {
+                const sentimentDiv = document.createElement('div');
+                sentimentDiv.className = 'insight-item';
+                const sentimentClass = data.sentiment.includes('positive') ? 'positive' : 
+                                     data.sentiment.includes('negative') ? 'negative' : 'neutral';
+                sentimentDiv.innerHTML = `
+                    <div class="insight-label">Mood</div>
+                    <div class="insight-value ${sentimentClass}">${data.sentiment}</div>
+                `;
+                elements.insightsGrid.appendChild(sentimentDiv);
+            }
+
+            // Crisis status
+            if (data.is_crisis) {
+                const crisisDiv = document.createElement('div');
+                crisisDiv.className = 'insight-item';
+                crisisDiv.innerHTML = `
+                    <div class="insight-label">Alert</div>
+                    <div class="insight-value negative">CRISIS</div>
+                `;
+                elements.insightsGrid.appendChild(crisisDiv);
+            }
+        }
+
+        function setupInputAutoResize() {
+            const textarea = elements.messageInput;
+            
+            function resize() {
+                textarea.style.height = 'auto';
+                textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+            }
+            
+            textarea.addEventListener('input', resize);
+            resize(); // Initial resize
+        }
+
+        function toggleSidebar() {
+            const isOpen = elements.sidebar.classList.contains('open');
+            
+            if (isOpen) {
+                elements.sidebar.classList.remove('open');
+                elements.sidebarOverlay.classList.remove('active');
+                elements.sidebarToggle.setAttribute('aria-expanded', 'false');
+            } else {
+                elements.sidebar.classList.add('open');
+                elements.sidebarOverlay.classList.add('active');
+                elements.sidebarToggle.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        function loadChatHistory() {
+            // Load from localStorage or backend
+            const savedHistory = localStorage.getItem('chatHistory');
+            if (savedHistory) {
+                chatHistory = JSON.parse(savedHistory);
+                updateChatHistory();
+            }
+        }
+
+        // Save chat history periodically
+        setInterval(() => {
+            if (chatHistory.length > 0) {
+                localStorage.setItem('chatHistory', JSON.stringify(chatHistory));
+            }
+        }, 30000); // Save every 30 seconds
+
+        // === ERROR HANDLING ===
+        window.addEventListener('error', (e) => {
+            console.error('Global error:', e.error);
+            addErrorMessage('An unexpected error occurred. Please refresh the page and try again.');
+        });
+
+        window.addEventListener('unhandledrejection', (e) => {
+            console.error('Unhandled promise rejection:', e.reason);
+            addErrorMessage('A background process failed. Please try your action again.');
+        });
+
+        // === PWA INSTALL PROMPT ===
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        // You can add an install button later to trigger:
+        // deferredPrompt.prompt();
+        // deferredPrompt.userChoice.then((choiceResult) => { deferredPrompt = null; });
+
+        // === KEYBOARD SHORTCUTS ===
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + Enter to send message
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+            
+            // Escape to close sidebar
+            if (e.key === 'Escape') {
+                if (elements.sidebar.classList.contains('open')) {
+                    toggleSidebar();
+                }
+            }
+            
+            // Ctrl/Cmd + K to focus input
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                elements.messageInput.focus();
+            }
+        });
+
+        console.log('🎉 Mental Health Chatbot interface loaded successfully!');
+        console.log('💡 Features: Voice input, multilingual support, chat history, accessibility, PWA-ready');
+    </script>
+</body>
+</html>

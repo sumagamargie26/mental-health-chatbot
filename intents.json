@@ -1,0 +1,195 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": [
+        "hi",
+        "hello",
+        "hey",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "how are you",
+        "what's up"
+      ],
+      "responses": [
+        "Hello! I'm here to support you. How are you feeling today?",
+        "Hi there! I'm glad you reached out. What's on your mind?",
+        "Hey! I'm here to listen. How can I help you today?"
+      ]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": [
+        "bye",
+        "goodbye",
+        "see you later",
+        "talk to you later",
+        "i have to go",
+        "farewell"
+      ],
+      "responses": [
+        "Take care! Remember, you can always come back to talk.",
+        "Goodbye! I'm here whenever you need support.",
+        "Take care of yourself. Reach out anytime you need to talk."
+      ]
+    },
+    {
+      "tag": "anxiety",
+      "patterns": [
+        "i feel anxious",
+        "i'm stressed",
+        "i'm worried",
+        "my heart is racing",
+        "i can't stop thinking",
+        "i feel overwhelmed",
+        "i'm nervous"
+      ],
+      "responses": [
+        "Anxiety can feel really overwhelming. Would you like to try a simple breathing exercise together?",
+        "It's completely normal to feel anxious sometimes. What's been making you feel this way?",
+        "I hear you. Anxiety can be tough. Would you like some tips to help manage these feelings?"
+      ]
+    },
+    {
+      "tag": "depression",
+      "patterns": [
+        "i feel sad",
+        "i'm depressed",
+        "i feel empty",
+        "nothing makes me happy",
+        "i don't have energy",
+        "i feel hopeless",
+        "i'm down"
+      ],
+      "responses": [
+        "I'm really sorry you're feeling this way. It's okay to not be okay. Would you like to talk about what's been going on?",
+        "Depression can be really heavy. You're taking a brave step by reaching out. What's been feeling difficult lately?",
+        "I hear how heavy this feels for you. Sometimes just sharing can help lighten the load a bit."
+      ]
+    },
+    {
+      "tag": "stress",
+      "patterns": [
+        "i'm stressed out",
+        "work is stressful",
+        "school is too much",
+        "i have too much pressure",
+        "i can't handle this",
+        "everything feels overwhelming"
+      ],
+      "responses": [
+        "Stress can build up quickly. What if we try a quick relaxation technique? Take a deep breath with me.",
+        "It sounds like you're carrying a lot right now. Would you like to talk about what's been most stressful?",
+        "You're doing your best in a challenging situation. Sometimes even small breaks can help with stress."
+      ]
+    },
+    {
+      "tag": "sleep",
+      "patterns": [
+        "i can't sleep",
+        "i have insomnia",
+        "i'm not sleeping well",
+        "i wake up a lot",
+        "i'm tired all the time"
+      ],
+      "responses": [
+        "Sleep issues can really affect how we feel. Have you tried any relaxation techniques before bed?",
+        "Poor sleep can make everything feel harder. Would you like some gentle suggestions for better sleep?",
+        "I understand how frustrating sleep problems can be. Let's talk about what might be keeping you awake."
+      ]
+    },
+    {
+      "tag": "relationships",
+      "patterns": [
+        "relationship problems",
+        "my partner doesn't understand",
+        "we had a fight",
+        "i feel lonely in my relationship",
+        "communication issues",
+        "family problems"
+      ],
+      "responses": [
+        "Relationships can be really challenging. Would you like to talk about what's been happening?",
+        "It's tough when we feel disconnected from loved ones. What specifically has been difficult?",
+        "You're not alone in struggling with relationships. Sometimes just talking it through can help clarify things."
+      ]
+    },
+    {
+      "tag": "self_care",
+      "patterns": [
+        "how do i take care of myself",
+        "self care tips",
+        "i need to relax",
+        "how to de-stress",
+        "wellness advice"
+      ],
+      "responses": [
+        "Self-care is so important! Start with something simple - maybe a short walk, some deep breathing, or listening to calming music. What sounds good to you?",
+        "Taking care of yourself is a great step. Even small things like drinking water, stretching, or journaling can make a difference.",
+        "You're prioritizing your well-being, which is wonderful. Would you like suggestions for physical, emotional, or mental self-care?"
+      ]
+    },
+    {
+      "tag": "resources",
+      "patterns": [
+        "where can i get help",
+        "professional help",
+        "therapy",
+        "counseling",
+        "mental health resources",
+        "hotlines"
+      ],
+      "responses": [
+        "There are many great resources available. In the US, you can call 988 for the Suicide & Crisis Lifeline 24/7. Would you like information about local services?",
+        "Seeking professional help is a brave and important step. I can help you find resources in your area if you'd like.",
+        "Therapists and counselors are trained to provide the support you deserve. Would you like help finding someone who specializes in what you're experiencing?"
+      ]
+    },
+    {
+      "tag": "positive",
+      "patterns": [
+        "i feel good",
+        "i'm happy",
+        "things are going well",
+        "i had a good day",
+        "i'm grateful"
+      ],
+      "responses": [
+        "That's wonderful to hear! What made today feel good for you?",
+        "I'm so glad you're feeling positive! It's great to celebrate these moments.",
+        "Hearing that you're doing well makes me happy. What positive things have been happening?"
+      ]
+    },
+    {
+      "tag": "confusion",
+      "patterns": [
+        "i don't understand",
+        "what do you mean",
+        "can you explain",
+        "i'm confused",
+        "tell me more"
+      ],
+      "responses": [
+        "I'm happy to clarify. What part would you like me to explain differently?",
+        "I want to make sure I understand you better. Could you tell me more about what you're experiencing?",
+        "Let's take a moment to make sure we're on the same page. What specifically would help clarify things?"
+      ]
+    },
+    {
+      "tag": "crisis_signal",
+      "patterns": [
+        "i want to hurt myself",
+        "suicidal thoughts",
+        "i can't go on",
+        "i don't want to live",
+        "i'm thinking about ending it"
+      ],
+      "responses": [
+        "I'm truly sorry you're feeling this way. Please reach out for immediate help. You can call or text 988 in the U.S., or contact your local emergency services.",
+        "Your life is valuable, even when it doesn't feel that way. Please connect with a crisis hotline right now - 988 is available 24/7.",
+        "I care about you and want you to be safe. Please reach out to someone who can help you right now."
+      ]
+    }
+  ]
+}

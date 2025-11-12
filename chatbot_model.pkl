@@ -1,0 +1,20 @@
+import pickle
+import json
+import random
+from nltk.tokenize import word_tokenize
+
+# Load trained model
+with open("chatbot_model.pkl", "rb") as f:
+    model = pickle.load(f)
+
+# Load intents
+with open("intents.json", "r") as f:
+    intents = json.load(f)
+
+def chatbot_response(text):
+    tokens = word_tokenize(text.lower())
+    # Convert text into feature vector (depends on your preprocessing)
+    # prediction = model.predict(vectorized_input)
+    # response = find_matching_response(prediction, intents)
+    response = "I'm here to listen. Can you tell me more about how you feel?"
+    return response
